@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b1120">
+    <title>Administração — Gestão</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body class="form-page">
+    <header class="topbar">
+      <a class="brand" href="index.html" aria-label="Gestão, início">
+        <span class="brand-mark" aria-hidden="true">G</span>
+        <span>gestão<span class="brand-period">.</span></span>
+      </a>
+      <button class="text-button" id="admin-sign-out" type="button" hidden>Sair</button>
+    </header>
+    <main class="form-main admin-main">
+      <section class="form-card form-card-narrow" id="admin-login-panel" aria-labelledby="admin-title">
+        <span class="section-kicker">ACESSO RESTRITO</span>
+        <h1 class="form-title" id="admin-title">Administração da plataforma.</h1>
+        <p class="form-intro">Entre com a conta autorizada para analisar as solicitações das empresas.</p>
+        <form id="admin-login-form">
+          <label class="field">
+            <span>E-mail</span>
+            <input name="email" type="email" autocomplete="username" required maxlength="254">
+          </label>
+          <label class="field">
+            <span>Senha</span>
+            <input name="password" type="password" autocomplete="current-password" required>
+          </label>
+          <p class="form-message" id="admin-login-message" role="status" aria-live="polite"></p>
+          <button class="button button-primary form-submit" type="submit">Entrar como administrador</button>
+        </form>
+      </section>
+      <section class="admin-panel" id="admin-panel" hidden aria-labelledby="requests-title">
+        <div class="admin-heading">
+          <div>
+            <span class="section-kicker">ADMINISTRAÇÃO GERAL</span>
+            <h1 class="form-title" id="requests-title">Solicitações de cadastro</h1>
+          </div>
+          <span class="live-indicator"><span></span> ATUALIZAÇÃO AUTOMÁTICA</span>
+        </div>
+        <p class="form-message" id="admin-message" role="status" aria-live="polite"></p>
+        <div class="request-list" id="request-list" aria-live="polite"></div>
+      </section>
+    </main>
+    <script type="module" src="admin.js"></script>
+  </body>
+</html>

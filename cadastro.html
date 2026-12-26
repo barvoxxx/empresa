@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b1120">
+    <title>Solicitar cadastro — Gestão</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body class="form-page">
+    <header class="topbar">
+      <a class="brand" href="index.html" aria-label="Gestão, início">
+        <span class="brand-mark" aria-hidden="true">G</span>
+        <span>gestão<span class="brand-period">.</span></span>
+      </a>
+      <a class="top-link" href="login.html">Já tenho conta <span aria-hidden="true">→</span></a>
+    </header>
+    <main class="form-main">
+      <section class="form-card" aria-labelledby="form-title">
+        <span class="section-kicker">ACESSO À PLATAFORMA</span>
+        <h1 class="form-title" id="form-title">Solicite o cadastro da empresa.</h1>
+        <p class="form-intro">Após a análise, você receberá acesso quando o administrador aprovar a solicitação.</p>
+        <form id="registration-form">
+          <div class="form-grid">
+            <label class="field">
+              <span>Nome fantasia</span>
+              <input name="fantasyName" autocomplete="organization" required maxlength="120">
+            </label>
+            <label class="field">
+              <span>Razão social</span>
+              <input name="legalName" autocomplete="organization" required maxlength="160">
+            </label>
+            <label class="field">
+              <span>CNPJ</span>
+              <input name="cnpj" inputmode="numeric" autocomplete="off" required maxlength="24">
+            </label>
+            <label class="field">
+              <span>Nome do responsável</span>
+              <input name="responsibleName" autocomplete="name" required maxlength="120">
+            </label>
+            <label class="field">
+              <span>E-mail de acesso</span>
+              <input name="email" type="email" autocomplete="email" required maxlength="254">
+            </label>
+            <label class="field">
+              <span>Telefone / WhatsApp</span>
+              <input name="phone" type="tel" autocomplete="tel" required maxlength="40">
+            </label>
+            <label class="field field-wide">
+              <span>Endereço</span>
+              <input name="address" autocomplete="street-address" required maxlength="240">
+            </label>
+            <label class="field">
+              <span>Senha</span>
+              <input name="password" type="password" autocomplete="new-password" minlength="8" required>
+            </label>
+            <label class="field">
+              <span>Confirme a senha</span>
+              <input name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required>
+            </label>
+          </div>
+          <p class="form-message" id="registration-message" role="status" aria-live="polite"></p>
+          <button class="button button-primary form-submit" type="submit">Enviar solicitação</button>
+        </form>
+        <p class="form-footnote">O acesso aos módulos da empresa permanece bloqueado até a aprovação.</p>
+      </section>
+    </main>
+    <script type="module" src="auth.js"></script>
+  </body>
+</html>

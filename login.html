@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b1120">
+    <title>Entrar — Gestão</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body class="form-page">
+    <header class="topbar">
+      <a class="brand" href="index.html" aria-label="Gestão, início">
+        <span class="brand-mark" aria-hidden="true">G</span>
+        <span>gestão<span class="brand-period">.</span></span>
+      </a>
+      <a class="top-link" href="cadastro.html">Solicitar cadastro <span aria-hidden="true">→</span></a>
+    </header>
+    <main class="form-main">
+      <section class="form-card form-card-narrow" aria-labelledby="form-title">
+        <span class="section-kicker">BEM-VINDO DE VOLTA</span>
+        <h1 class="form-title" id="form-title">Acesse sua conta.</h1>
+        <p class="form-intro">Use o e-mail e a senha cadastrados para consultar o status da empresa.</p>
+        <form id="login-form">
+          <label class="field">
+            <span>E-mail</span>
+            <input name="email" type="email" autocomplete="username" required maxlength="254">
+          </label>
+          <label class="field">
+            <span>Senha</span>
+            <input name="password" type="password" autocomplete="current-password" required>
+          </label>
+          <label class="check-field">
+            <input name="remember" type="checkbox" checked>
+            <span>Permanecer conectado</span>
+          </label>
+          <p class="form-message" id="login-message" role="status" aria-live="polite"></p>
+          <button class="button button-primary form-submit" type="submit">Entrar</button>
+        </form>
+        <button class="text-button" id="reset-password" type="button">Esqueci minha senha</button>
+      </section>
+    </main>
+    <script type="module" src="auth.js"></script>
+  </body>
+</html>
