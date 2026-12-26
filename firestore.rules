@@ -1,0 +1,88 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isPlatformAdmin() {
+      return request.auth != null
+        && request.auth.uid == "S6J5eugtrAgXTqeTVycwsSAGhH03";
+    }
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function validText(value, maxLength) {
+      return value is string && value.size() > 0 && value.size() <= maxLength;
+    }
+
+    match /companies/{companyId} {
+      allow get: if isPlatformAdmin()
+        || (signedIn()
+          && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+          && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.companyId == companyId
+          && resource.data.ownerUid == request.auth.uid);
+      allow list: if isPlatformAdmin();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasAll([
+          "fantasyName",
+          "legalName",
+          "cnpj",
+          "responsibleName",
+          "email",
+          "phone",
+          "address",
+          "ownerUid",
+          "status",
+          "createdAt"
+        ])
+        && request.resource.data.keys().hasOnly([
+          "fantasyName",
+          "legalName",
+          "cnpj",
+          "responsibleName",
+          "email",
+          "phone",
+          "address",
+          "ownerUid",
+          "status",
+          "createdAt"
+        ])
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && validText(request.resource.data.fantasyName, 120)
+        && validText(request.resource.data.legalName, 160)
+        && validText(request.resource.data.cnpj, 24)
+        && validText(request.resource.data.responsibleName, 120)
+        && validText(request.resource.data.email, 254)
+        && validText(request.resource.data.phone, 40)
+        && validText(request.resource.data.address, 240)
+        && request.resource.data.status == "pending"
+        && request.resource.data.createdAt == request.time
+        && !exists(/databases/$(database)/documents/users/$(request.auth.uid));
+      allow update: if isPlatformAdmin()
+        && resource.data.status == "pending"
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(["status", "reviewedAt", "reviewedBy"])
+        && request.resource.data.status in ["active", "rejected"]
+        && request.resource.data.reviewedBy == request.auth.uid
+        && request.resource.data.reviewedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /users/{userId} {
+      allow get: if isPlatformAdmin() || (signedIn() && request.auth.uid == userId);
+      allow list: if isPlatformAdmin();
+      allow create: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(["companyId"])
+        && request.resource.data.keys().hasAll(["companyId"])
+        && existsAfter(/databases/$(database)/documents/companies/$(request.resource.data.companyId))
+        && getAfter(/databases/$(database)/documents/companies/$(request.resource.data.companyId)).data.ownerUid == userId
+        && getAfter(/databases/$(database)/documents/companies/$(request.resource.data.companyId)).data.status == "pending";
+      allow update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

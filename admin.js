@@ -13,7 +13,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 import { auth, db } from "./firebase.js";
 
-const PLATFORM_ADMIN_UID = "S6J5eugtrAgXTqeTVycwsSAGhHhH03";
+const PLATFORM_ADMIN_UID = "S6J5eugtrAgXTqeTVycwsSAGhH03";
 const loginPanel = document.querySelector("#admin-login-panel");
 const loginForm = document.querySelector("#admin-login-form");
 const loginMessage = document.querySelector("#admin-login-message");

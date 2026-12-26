@@ -17,7 +17,7 @@ Para ativar cadastro e aprovação:
 1. No Firebase Console, habilite o provedor de e-mail/senha no Authentication.
 2. Crie o banco Cloud Firestore.
 3. Cadastre o domínio de publicação do GitHub Pages nos domínios autorizados do Authentication.
-4. Em Authentication, confirme que a conta de administrador existe e que o UID dela é `S6J5eugtrAgXTqeTVycwsSAGhHhH03`.
+4. Em Authentication, confirme que a conta de administrador existe e que o UID dela é `S6J5eugtrAgXTqeTVycwsSAGhH03`.
 5. Publique o conteúdo de `firestore.rules` na aba **Regras** do Cloud Firestore antes de aceitar cadastros.
 6. Hospede os arquivos em HTTPS, por exemplo, pelo GitHub Pages. Abertura direta por `file://` não funciona com módulos ES.
 
