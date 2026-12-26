@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b1120">
+    <title>Produtos e estoque — Gestão</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body class="form-page">
+    <header class="topbar app-topbar">
+      <a class="brand" href="app.html" aria-label="Voltar ao painel">
+        <span class="brand-mark" aria-hidden="true">G</span>
+        <span>gestão<span class="brand-period">.</span></span>
+      </a>
+      <div class="app-header-actions">
+        <span class="company-chip" id="company-name">Carregando empresa...</span>
+        <button class="button button-secondary" id="products-sign-out" type="button">Sair</button>
+      </div>
+    </header>
+    <main class="products-main">
+      <p class="app-loading" id="products-loading" role="status" aria-live="polite">Validando acesso...</p>
+      <section class="form-card app-error" id="products-error" hidden aria-labelledby="products-error-title">
+        <span class="section-kicker">ACESSO NÃO VALIDADO</span>
+        <h1 class="form-title" id="products-error-title">Não foi possível abrir os produtos.</h1>
+        <p class="form-intro" id="products-error-message"></p>
+      </section>
+      <div id="products-content" hidden>
+        <div class="products-heading">
+          <div>
+            <span class="section-kicker">GESTÃO DE ESTOQUE</span>
+            <h1 class="form-title">Produtos e categorias</h1>
+            <p class="form-intro">Cadastre itens, acompanhe níveis de estoque e registre cada entrada ou saída.</p>
+          </div>
+          <a class="button button-secondary" href="app.html">Voltar ao painel</a>
+        </div>
+        <p class="form-message" id="products-message" role="status" aria-live="polite"></p>
+
+        <div class="product-setup-grid">
+          <section class="panel-card" aria-labelledby="product-form-title">
+            <div class="panel-heading">
+              <div>
+                <span class="section-kicker">CATÁLOGO</span>
+                <h2 id="product-form-title">Novo produto</h2>
+              </div>
+            </div>
+            <form id="product-form">
+              <input name="productId" type="hidden">
+              <div class="form-grid">
+                <label class="field">
+                  <span>Nome do produto *</span>
+                  <input name="name" required maxlength="120">
+                </label>
+                <label class="field">
+                  <span>Código</span>
+                  <input name="code" maxlength="80">
+                </label>
+                <label class="field">
+                  <span>Categoria</span>
+                  <select name="categoryId" id="product-category">
+                    <option value="">Sem categoria</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Marca</span>
+                  <input name="brand" maxlength="100">
+                </label>
+                <label class="field">
+                  <span>Unidade de medida</span>
+                  <input name="unit" placeholder="Ex.: un, kg, m" maxlength="24">
+                </label>
+                <label class="field">
+                  <span>Fornecedor</span>
+                  <input name="supplierName" maxlength="160">
+                </label>
+                <label class="field">
+                  <span>Preço de custo</span>
+                  <input name="costPrice" type="number" min="0" step="0.01">
+                </label>
+                <label class="field">
+                  <span>Preço de venda</span>
+                  <input name="salePrice" type="number" min="0" step="0.01">
+                </label>
+                <label class="field field-wide">
+                  <span>Estoque mínimo para alerta</span>
+                  <input name="minStock" type="number" min="0" step="1">
+                </label>
+                <label class="field field-wide">
+                  <span>Descrição</span>
+                  <textarea name="description" rows="2" maxlength="500"></textarea>
+                </label>
+              </div>
+              <p class="form-footnote form-footnote-left">O estoque começa em zero. Registre a quantidade inicial como uma entrada para manter o histórico.</p>
+              <div class="form-actions">
+                <button class="button button-primary" id="save-product" type="submit">Cadastrar produto</button>
+                <button class="button button-secondary" id="cancel-product-edit" type="button" hidden>Cancelar edição</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="panel-card" aria-labelledby="categories-title">
+            <div class="panel-heading">
+              <div>
+                <span class="section-kicker">ORGANIZAÇÃO</span>
+                <h2 id="categories-title">Categorias</h2>
+              </div>
+            </div>
+            <form class="inline-form" id="category-form">
+              <label class="field">
+                <span>Nome da categoria</span>
+                <input name="name" required maxlength="80">
+              </label>
+              <button class="button button-primary" type="submit">Adicionar</button>
+            </form>
+            <p class="form-message" id="category-message" role="status" aria-live="polite"></p>
+            <ul class="category-list" id="category-list"></ul>
+            <p class="empty-state" id="categories-empty" hidden>Nenhuma categoria cadastrada.</p>
+          </section>
+        </div>
+
+        <section class="panel-card product-list-panel" aria-labelledby="product-list-title">
+          <div class="panel-heading">
+            <div>
+              <span class="section-kicker">INVENTÁRIO</span>
+              <h2 id="product-list-title">Produtos cadastrados</h2>
+            </div>
+            <span class="count-chip" id="product-count">0 produtos</span>
+          </div>
+          <div class="table-filters">
+            <label class="field">
+              <span>Pesquisar</span>
+              <input id="product-search" type="search" placeholder="Nome, código ou descrição">
+            </label>
+            <label class="field">
+              <span>Categoria</span>
+              <select id="category-filter">
+                <option value="">Todas as categorias</option>
+              </select>
+            </label>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Produto</th>
+                  <th>Categoria</th>
+                  <th>Venda</th>
+                  <th>Estoque</th>
+                  <th>Situação</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="product-rows"></tbody>
+            </table>
+          </div>
+          <p class="empty-state" id="products-empty" hidden>Nenhum produto corresponde à pesquisa.</p>
+        </section>
+
+        <div class="product-setup-grid stock-grid">
+          <section class="panel-card" aria-labelledby="stock-form-title">
+            <div class="panel-heading">
+              <div>
+                <span class="section-kicker">MOVIMENTAÇÃO</span>
+                <h2 id="stock-form-title">Registrar entrada ou saída</h2>
+              </div>
+            </div>
+            <form id="stock-form">
+              <label class="field">
+                <span>Produto</span>
+                <select name="productId" id="stock-product" required>
+                  <option value="">Selecione um produto</option>
+                </select>
+              </label>
+              <div class="form-grid">
+                <label class="field">
+                  <span>Tipo</span>
+                  <select name="type" required>
+                    <option value="entry">Entrada</option>
+                    <option value="exit">Saída</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Quantidade</span>
+                  <input name="quantity" type="number" min="1" step="1" required>
+                </label>
+              </div>
+              <label class="field">
+                <span>Motivo / observação</span>
+                <input name="reason" maxlength="200">
+              </label>
+              <button class="button button-primary" type="submit">Registrar movimentação</button>
+            </form>
+          </section>
+          <section class="panel-card" aria-labelledby="low-stock-title">
+            <div class="panel-heading">
+              <div>
+                <span class="section-kicker">ACOMPANHAMENTO</span>
+                <h2 id="low-stock-title">Estoque baixo</h2>
+              </div>
+              <span class="count-chip count-warning" id="low-stock-count">0 itens</span>
+            </div>
+            <ul class="low-stock-list" id="low-stock-list"></ul>
+            <p class="empty-state" id="low-stock-empty" hidden>Nenhum produto está no limite mínimo configurado.</p>
+          </section>
+        </div>
+
+        <section class="panel-card product-list-panel" aria-labelledby="movement-history-title">
+          <div class="panel-heading">
+            <div>
+              <span class="section-kicker">RASTREABILIDADE</span>
+              <h2 id="movement-history-title">Histórico de movimentações</h2>
+            </div>
+          </div>
+          <label class="field movement-filter">
+            <span>Filtrar produto</span>
+            <select id="movement-filter">
+              <option value="">Todos os produtos</option>
+            </select>
+          </label>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Data</th>
+                  <th>Produto</th>
+                  <th>Tipo</th>
+                  <th>Quantidade</th>
+                  <th>Saldo após</th>
+                  <th>Motivo</th>
+                </tr>
+              </thead>
+              <tbody id="movement-rows"></tbody>
+            </table>
+          </div>
+          <p class="empty-state" id="movements-empty" hidden>Nenhuma movimentação registrada.</p>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="products.js"></script>
+  </body>
+</html>

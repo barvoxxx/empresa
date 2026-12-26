@@ -170,7 +170,8 @@ if (loginForm) {
         await signOut(auth);
         setMessage(message, "O acesso da empresa está suspenso. Entre em contato com o administrador.", "error");
       } else if (company.status === "active") {
-        setMessage(message, "Empresa aprovada. O painel de gestão será disponibilizado na próxima etapa.", "success");
+        window.location.assign("app.html");
+        return;
       } else {
         await signOut(auth);
         setMessage(message, "Status da empresa inválido. Contate o suporte.", "error");

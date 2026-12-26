@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b1120">
+    <title>Painel da empresa — Gestão</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body class="form-page">
+    <header class="topbar app-topbar">
+      <a class="brand" href="index.html" aria-label="Gestão, início">
+        <span class="brand-mark" aria-hidden="true">G</span>
+        <span>gestão<span class="brand-period">.</span></span>
+      </a>
+      <div class="app-header-actions">
+        <span class="company-chip" id="company-name">Carregando empresa...</span>
+        <a class="button button-secondary" href="products.html">Produtos e estoque</a>
+        <button class="button button-secondary" id="app-sign-out" type="button">Sair</button>
+      </div>
+    </header>
+    <main class="app-main">
+      <p class="app-loading" id="app-loading" role="status" aria-live="polite">Validando acesso...</p>
+      <section class="form-card app-error" id="app-error" hidden aria-labelledby="error-title">
+        <span class="section-kicker">ACESSO NÃO VALIDADO</span>
+        <h1 class="form-title" id="error-title">Não foi possível abrir o painel.</h1>
+        <p class="form-intro" id="app-error-message"></p>
+      </section>
+      <section id="dashboard-content" hidden aria-labelledby="welcome-title">
+        <div class="app-welcome">
+          <span class="section-kicker">PAINEL DA EMPRESA</span>
+          <span class="company-active"><span></span> EMPRESA APROVADA</span>
+          <h1 class="form-title" id="welcome-title">Olá, <span id="responsible-name"></span>!</h1>
+          <p class="form-intro">Bem-vindo ao seu painel de gestão.</p>
+          <p class="company-line">Empresa: <strong id="welcome-company-name"></strong></p>
+        </div>
+        <section class="next-steps-card" aria-labelledby="next-steps-title">
+          <span class="module-icon icon-blue" aria-hidden="true">↗</span>
+          <div>
+            <h2 id="next-steps-title">Acesso confirmado</h2>
+            <p>O cadastro e o controle de produtos, categorias e estoque estão disponíveis. Os demais módulos e indicadores serão habilitados à medida que forem implementados.</p>
+            <p class="app-note">O dashboard não exibe números de demonstração. Os indicadores serão conectados aos registros reais da empresa.</p>
+          </div>
+        </section>
+      </section>
+    </main>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
