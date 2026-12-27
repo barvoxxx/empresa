@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b1120">
+    <title>Compras e fornecedores — Gestão</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body class="form-page">
+    <header class="topbar app-topbar">
+      <a class="brand" href="app.html" aria-label="Voltar ao painel">
+        <span class="brand-mark" aria-hidden="true">G</span>
+        <span>gestão<span class="brand-period">.</span></span>
+      </a>
+      <div class="app-header-actions">
+        <span class="company-chip" id="company-name">Carregando empresa...</span>
+        <a class="button button-secondary" href="products.html">Produtos e estoque</a>
+        <a class="button button-secondary" href="sales.html">Clientes e vendas</a>
+        <a class="button button-secondary" href="finance.html">Financeiro</a>
+        <button class="button button-secondary" id="purchases-sign-out" type="button">Sair</button>
+      </div>
+    </header>
+    <main class="products-main">
+      <p class="app-loading" id="purchases-loading" role="status" aria-live="polite">Validando acesso...</p>
+      <section class="form-card app-error" id="purchases-error" hidden aria-labelledby="purchases-error-title">
+        <span class="section-kicker">ACESSO NÃO VALIDADO</span>
+        <h1 class="form-title" id="purchases-error-title">Não foi possível abrir as compras.</h1>
+        <p class="form-intro" id="purchases-error-message"></p>
+      </section>
+      <div id="purchases-content" hidden>
+        <div class="products-heading">
+          <div>
+            <span class="section-kicker">SUPRIMENTOS</span>
+            <h1 class="form-title">Compras e fornecedores</h1>
+            <p class="form-intro">Cadastre fornecedores e confirme compras para lançar entradas de estoque sem duplicação.</p>
+          </div>
+          <a class="button button-secondary" href="app.html">Voltar ao painel</a>
+        </div>
+        <p class="form-message" id="purchases-message" role="status" aria-live="polite"></p>
+
+        <div class="product-setup-grid">
+          <section class="panel-card" aria-labelledby="supplier-form-title">
+            <div class="panel-heading">
+              <div>
+                <span class="section-kicker">CONTATOS</span>
+                <h2 id="supplier-form-title">Novo fornecedor</h2>
+              </div>
+            </div>
+            <form id="supplier-form">
+              <input name="supplierId" type="hidden">
+              <div class="form-grid">
+                <label class="field">
+                  <span>Nome *</span>
+                  <input name="name" required maxlength="160">
+                </label>
+                <label class="field">
+                  <span>CNPJ ou CPF</span>
+                  <input name="taxId" maxlength="24">
+                </label>
+                <label class="field">
+                  <span>Telefone</span>
+                  <input name="phone" type="tel" maxlength="40">
+                </label>
+                <label class="field">
+                  <span>WhatsApp</span>
+                  <input name="whatsapp" type="tel" maxlength="40">
+                </label>
+                <label class="field">
+                  <span>E-mail</span>
+                  <input name="email" type="email" maxlength="254">
+                </label>
+                <label class="field">
+                  <span>Endereço</span>
+                  <input name="address" maxlength="240">
+                </label>
+                <label class="field field-wide">
+                  <span>Observações</span>
+                  <textarea name="notes" rows="2" maxlength="500"></textarea>
+                </label>
+              </div>
+              <div class="form-actions">
+                <button class="button button-primary" id="save-supplier" type="submit">Cadastrar fornecedor</button>
+                <button class="button button-secondary" id="cancel-supplier-edit" type="button" hidden>Cancelar edição</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="panel-card" aria-labelledby="purchase-form-title">
+            <div class="panel-heading">
+              <div>
+                <span class="section-kicker">NOVA COMPRA</span>
+                <h2 id="purchase-form-title">Registrar compra</h2>
+              </div>
+            </div>
+            <form id="purchase-form">
+              <label class="field">
+                <span>Fornecedor</span>
+                <select name="supplierId" id="purchase-supplier" required>
+                  <option value="">Cadastre ou selecione um fornecedor</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Data da compra</span>
+                <input name="purchaseDate" id="purchase-date" type="date" required>
+              </label>
+              <label class="field">
+                <span>Vencimento da compra</span>
+                <input name="dueDate" id="purchase-due-date" type="date" required>
+              </label>
+              <div class="purchase-lines-heading">
+                <span class="field-caption">Produtos, quantidades e custos (até 5 itens)</span>
+                <button class="text-button" id="add-purchase-line" type="button">Adicionar produto</button>
+              </div>
+              <div id="purchase-lines"></div>
+              <p class="purchase-total">Total: <strong id="purchase-total">R$ 0,00</strong></p>
+              <label class="field">
+                <span>Observações</span>
+                <textarea name="notes" rows="2" maxlength="500"></textarea>
+              </label>
+              <button class="button button-primary" type="submit">Salvar como pendente</button>
+            </form>
+            <p class="form-footnote form-footnote-left">A compra só altera o estoque após confirmação. O pagamento será acompanhado no módulo Financeiro.</p>
+          </section>
+        </div>
+
+        <section class="panel-card product-list-panel" aria-labelledby="suppliers-title">
+          <div class="panel-heading">
+            <div>
+              <span class="section-kicker">BASE DE FORNECEDORES</span>
+              <h2 id="suppliers-title">Fornecedores cadastrados</h2>
+            </div>
+            <span class="count-chip" id="supplier-count">0 fornecedores</span>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Fornecedor</th>
+                  <th>Contato</th>
+                  <th>Compras confirmadas</th>
+                  <th>Saldo a pagar</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="supplier-rows"></tbody>
+            </table>
+          </div>
+          <p class="form-footnote form-footnote-left">O saldo reflete pagamentos financeiros das compras integradas. Compras antigas sem vínculo financeiro aparecem para revisão, sem assumir que estão abertas.</p>
+          <p class="empty-state" id="suppliers-empty" hidden>Nenhum fornecedor cadastrado.</p>
+        </section>
+
+        <section class="panel-card product-list-panel" aria-labelledby="purchases-history-title">
+          <div class="panel-heading history-panel-heading">
+            <div>
+              <span class="section-kicker">HISTÓRICO</span>
+              <h2 id="purchases-history-title">Compras da empresa</h2>
+            </div>
+            <label class="history-filter">
+              <span class="field-caption">Fornecedor</span>
+              <select id="purchase-filter">
+                <option value="">Todos</option>
+              </select>
+            </label>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Data</th>
+                  <th>Fornecedor</th>
+                  <th>Itens</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="purchase-rows"></tbody>
+            </table>
+          </div>
+          <p class="empty-state" id="purchases-empty" hidden>Nenhuma compra registrada.</p>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="purchases.js"></script>
+  </body>
+</html>

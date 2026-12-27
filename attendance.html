@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b1120">
+    <title>Controle de ponto — Gestão</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body class="form-page">
+    <header class="topbar app-topbar">
+      <a class="brand" href="app.html" aria-label="Voltar ao painel">
+        <span class="brand-mark" aria-hidden="true">G</span>
+        <span>gestão<span class="brand-period">.</span></span>
+      </a>
+      <div class="app-header-actions">
+        <span class="company-chip" id="company-name">Carregando empresa...</span>
+        <a class="button button-secondary" href="employees.html">Funcionários</a>
+        <button class="button button-secondary" id="attendance-sign-out" type="button">Sair</button>
+      </div>
+    </header>
+    <main class="products-main">
+      <p class="app-loading" id="attendance-loading" role="status" aria-live="polite">Validando acesso...</p>
+      <section class="form-card app-error" id="attendance-error" hidden aria-labelledby="attendance-error-title">
+        <span class="section-kicker">ACESSO NÃO VALIDADO</span>
+        <h1 class="form-title" id="attendance-error-title">Não foi possível abrir o controle de ponto.</h1>
+        <p class="form-intro" id="attendance-error-message"></p>
+      </section>
+      <div id="attendance-content" hidden>
+        <div class="products-heading">
+          <div>
+            <span class="section-kicker">REGISTROS MANUAIS</span>
+            <h1 class="form-title">Controle de ponto</h1>
+            <p class="form-intro">Registre horários e ajustes para cada funcionário. Os parâmetros são definidos por dia e não representam cálculo trabalhista oficial.</p>
+          </div>
+          <a class="button button-secondary" href="app.html">Voltar ao painel</a>
+        </div>
+        <p class="form-message" id="attendance-message" role="status" aria-live="polite"></p>
+
+        <div class="employee-summary attendance-summary" aria-label="Resumo dos registros do dia">
+          <article class="finance-summary-card"><span>Registros</span><strong id="attendance-count">0</strong></article>
+          <article class="finance-summary-card"><span>Faltas justificadas</span><strong id="attendance-absences">0</strong></article>
+          <article class="finance-summary-card"><span>Com atraso</span><strong id="attendance-late">0</strong></article>
+          <article class="finance-summary-card"><span>Incompletos</span><strong id="attendance-incomplete">0</strong></article>
+        </div>
+
+        <div class="product-setup-grid attendance-layout">
+          <section class="panel-card" aria-labelledby="attendance-form-title">
+            <div class="panel-heading">
+              <span class="section-kicker">LANÇAMENTO / CORREÇÃO</span>
+              <h2 id="attendance-form-title">Novo registro diário</h2>
+            </div>
+            <form id="attendance-form">
+              <input name="recordId" type="hidden">
+              <div class="form-grid">
+                <label class="field field-wide">
+                  <span>Funcionário *</span>
+                  <select name="employeeId" id="attendance-employee" required></select>
+                </label>
+                <label class="field field-wide">
+                  <span>Data *</span>
+                  <input name="workDate" type="date" required>
+                </label>
+                <label class="field field-wide">
+                  <span>Situação do dia *</span>
+                  <select name="status">
+                    <option value="present">Presença / registro parcial</option>
+                    <option value="absence">Falta</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Entrada</span>
+                  <input name="entry" type="time">
+                </label>
+                <label class="field">
+                  <span>Saída para intervalo</span>
+                  <input name="breakStart" type="time">
+                </label>
+                <label class="field">
+                  <span>Retorno do intervalo</span>
+                  <input name="breakEnd" type="time">
+                </label>
+                <label class="field">
+                  <span>Saída final</span>
+                  <input name="exit" type="time">
+                </label>
+                <label class="field">
+                  <span>Início previsto (opcional)</span>
+                  <input name="expectedStart" type="time">
+                </label>
+                <label class="field">
+                  <span>Horas previstas (opcional)</span>
+                  <input name="expectedHours" type="number" min="0" max="24" step="0.25">
+                </label>
+                <label class="field field-wide">
+                  <span>Justificativa / observações</span>
+                  <textarea name="notes" rows="3" maxlength="500"></textarea>
+                </label>
+                <label class="field field-wide" id="correction-reason-field" hidden>
+                  <span>Motivo da correção *</span>
+                  <textarea name="changeReason" rows="2" maxlength="240"></textarea>
+                </label>
+              </div>
+              <p class="form-footnote form-footnote-left">Informe os horários manualmente. Os totais e diferenças são estimativas informativas baseadas apenas nos parâmetros registrados.</p>
+              <div class="form-actions">
+                <button class="button button-primary" id="save-attendance" type="submit">Salvar registro</button>
+                <button class="button button-secondary" id="cancel-attendance-edit" type="button" hidden>Cancelar edição</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="panel-card" aria-labelledby="attendance-list-title">
+            <div class="panel-heading employee-panel-heading">
+              <div><span class="section-kicker">JORNADA DO DIA</span><h2 id="attendance-list-title">Registros de ponto</h2></div>
+              <div class="attendance-date-filters">
+                <label class="field">
+                  <span>Dia</span>
+                  <input id="attendance-day-filter" type="date">
+                </label>
+                <label class="field">
+                  <span>Mês do saldo</span>
+                  <input id="attendance-month-filter" type="month">
+                </label>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Funcionário</th><th>Situação</th><th>Marcações</th><th>Horas trabalhadas</th><th>Diferença</th><th>Atraso</th><th>Ações</th></tr>
+                </thead>
+                <tbody id="attendance-rows"></tbody>
+              </table>
+            </div>
+            <p class="empty-state" id="attendance-empty" hidden>Nenhum registro para esta data.</p>
+          </section>
+        </div>
+
+        <section class="panel-card product-list-panel" aria-labelledby="attendance-balance-title">
+          <div class="panel-heading">
+            <div><span class="section-kicker">SALDO INFORMATIVO</span><h2 id="attendance-balance-title">Saldo do mês por funcionário</h2></div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead><tr><th>Funcionário</th><th>Dias com parâmetro</th><th>Faltas</th><th>Horas apuradas</th><th>Saldo do mês</th></tr></thead>
+              <tbody id="attendance-balance-rows"></tbody>
+            </table>
+          </div>
+          <p class="empty-state" id="attendance-balance-empty" hidden>Não há saldo calculável para este mês.</p>
+          <p class="form-footnote form-footnote-left">Saldo calculado apenas a partir de registros completos e faltas informadas neste mês. Dias sem lançamento não são presumidos como falta ou presença.</p>
+        </section>
+
+        <section class="panel-card product-list-panel" aria-labelledby="attendance-history-title">
+          <div class="panel-heading">
+            <div><span class="section-kicker">AUDITORIA</span><h2 id="attendance-history-title">Histórico de alterações</h2></div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead><tr><th>Data e hora</th><th>Funcionário</th><th>Dia registrado</th><th>Ação</th><th>Motivo</th><th>Campos alterados</th></tr></thead>
+              <tbody id="attendance-history-rows"></tbody>
+            </table>
+          </div>
+          <p class="empty-state" id="attendance-history-empty" hidden>Nenhuma alteração registrada.</p>
+          <p class="form-footnote form-footnote-left">Os registros de auditoria são append-only e não podem ser alterados ou removidos pelo painel.</p>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="attendance.js"></script>
+  </body>
+</html>

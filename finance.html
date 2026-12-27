@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b1120">
+    <title>Financeiro — Gestão</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body class="form-page">
+    <header class="topbar app-topbar">
+      <a class="brand" href="app.html" aria-label="Voltar ao painel">
+        <span class="brand-mark" aria-hidden="true">G</span>
+        <span>gestão<span class="brand-period">.</span></span>
+      </a>
+      <div class="app-header-actions">
+        <span class="company-chip" id="company-name">Carregando empresa...</span>
+        <a class="button button-secondary" href="sales.html">Clientes e vendas</a>
+        <a class="button button-secondary" href="purchases.html">Compras</a>
+        <button class="button button-secondary" id="finance-sign-out" type="button">Sair</button>
+      </div>
+    </header>
+    <main class="products-main">
+      <p class="app-loading" id="finance-loading" role="status" aria-live="polite">Validando acesso...</p>
+      <section class="form-card app-error" id="finance-error" hidden aria-labelledby="finance-error-title">
+        <span class="section-kicker">ACESSO NÃO VALIDADO</span>
+        <h1 class="form-title" id="finance-error-title">Não foi possível abrir o financeiro.</h1>
+        <p class="form-intro" id="finance-error-message"></p>
+      </section>
+      <div id="finance-content" hidden>
+        <div class="products-heading">
+          <div>
+            <span class="section-kicker">CONTROLE FINANCEIRO</span>
+            <h1 class="form-title">Financeiro</h1>
+            <p class="form-intro">Contas a pagar e receber, receitas, despesas e fluxo de caixa registrados pela empresa.</p>
+          </div>
+          <a class="button button-secondary" href="app.html">Voltar ao painel</a>
+        </div>
+        <p class="form-message" id="finance-message" role="status" aria-live="polite"></p>
+
+        <section class="panel-card finance-period-panel" aria-label="Filtro do período">
+          <div class="finance-period-fields">
+            <label class="field">
+              <span>De</span>
+              <input id="period-start" type="date">
+            </label>
+            <label class="field">
+              <span>Até</span>
+              <input id="period-end" type="date">
+            </label>
+            <button class="button button-secondary" id="apply-period" type="button">Aplicar período</button>
+            <button class="text-button" id="current-month" type="button">Mês atual</button>
+          </div>
+          <span class="field-caption" id="period-caption">Valores recebidos e pagos dentro do período.</span>
+        </section>
+
+        <section class="finance-summary-grid" aria-label="Resumo financeiro">
+          <article class="finance-summary-card">
+            <span>Entradas no período</span>
+            <strong id="summary-inflows">R$ 0,00</strong>
+          </article>
+          <article class="finance-summary-card">
+            <span>Saídas no período</span>
+            <strong id="summary-outflows">R$ 0,00</strong>
+          </article>
+          <article class="finance-summary-card">
+            <span>Saldo do período</span>
+            <strong id="summary-balance">R$ 0,00</strong>
+          </article>
+          <article class="finance-summary-card">
+            <span>Contas a receber</span>
+            <strong id="summary-receivable">R$ 0,00</strong>
+            <small id="summary-overdue-receivable">Vencidas: R$ 0,00</small>
+          </article>
+          <article class="finance-summary-card">
+            <span>Contas a pagar</span>
+            <strong id="summary-payable">R$ 0,00</strong>
+            <small id="summary-overdue-payable">Vencidas: R$ 0,00</small>
+          </article>
+        </section>
+
+        <div class="product-setup-grid finance-workspace-grid">
+          <section class="panel-card" aria-labelledby="finance-entry-title">
+            <div class="panel-heading">
+              <div>
+                <span class="section-kicker">NOVO LANÇAMENTO</span>
+                <h2 id="finance-entry-title">Receita ou despesa</h2>
+              </div>
+            </div>
+            <form id="finance-entry-form">
+              <div class="form-grid">
+                <label class="field">
+                  <span>Tipo</span>
+                  <select name="kind" required>
+                    <option value="receivable">Receita / conta a receber</option>
+                    <option value="payable">Despesa / conta a pagar</option>
+                  </select>
+                </label>
+                <label class="field" id="cost-type-field">
+                  <span>Classificação da despesa</span>
+                  <select name="costType">
+                    <option value="">Não se aplica</option>
+                    <option value="fixed">Fixa</option>
+                    <option value="variable">Variável</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Categoria</span>
+                  <input name="category" required maxlength="80" placeholder="Ex.: aluguel, serviços, vendas">
+                </label>
+                <label class="field field-wide">
+                  <span>Descrição</span>
+                  <input name="description" required maxlength="200">
+                </label>
+                <label class="field">
+                  <span>Valor total (R$)</span>
+                  <input name="amount" type="number" min="0.01" step="0.01" required>
+                </label>
+                <label class="field">
+                  <span>Vencimento</span>
+                  <input name="dueDate" type="date" required>
+                </label>
+                <label class="field field-wide">
+                  <span>Observações</span>
+                  <textarea name="notes" rows="2" maxlength="500"></textarea>
+                </label>
+              </div>
+              <button class="button button-primary" id="save-finance-entry" type="submit">Salvar conta</button>
+            </form>
+            <p class="form-footnote form-footnote-left">Valores são registrados em centavos. Para gerar várias parcelas, cadastre uma conta por vencimento.</p>
+          </section>
+
+          <section class="panel-card" aria-labelledby="cashflow-title">
+            <div class="panel-heading">
+              <div>
+                <span class="section-kicker">FLUXO DE CAIXA</span>
+                <h2 id="cashflow-title">Entradas e saídas realizadas</h2>
+              </div>
+            </div>
+            <div class="cashflow-chart" id="cashflow-chart" role="img" aria-label="Gráfico de entradas e saídas no período"></div>
+            <div class="cashflow-legend">
+              <span><i class="cashflow-dot cashflow-dot-in"></i>Entradas</span>
+              <span><i class="cashflow-dot cashflow-dot-out"></i>Saídas</span>
+            </div>
+            <p class="empty-state" id="cashflow-empty" hidden>Não há movimentações realizadas neste período.</p>
+          </section>
+        </div>
+
+        <section class="panel-card product-list-panel" aria-labelledby="accounts-title">
+          <div class="panel-heading history-panel-heading">
+            <div>
+              <span class="section-kicker">OBRIGAÇÕES E RECEBÍVEIS</span>
+              <h2 id="accounts-title">Contas a pagar e receber</h2>
+            </div>
+            <label class="history-filter">
+              <span class="field-caption">Tipo</span>
+              <select id="account-filter">
+                <option value="">Todas</option>
+                <option value="payable">A pagar</option>
+                <option value="receivable">A receber</option>
+              </select>
+            </label>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Vencimento</th>
+                  <th>Tipo</th>
+                  <th>Descrição / origem</th>
+                  <th>Valor</th>
+                  <th>Pago / recebido</th>
+                  <th>Saldo</th>
+                  <th>Status</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="account-rows"></tbody>
+            </table>
+          </div>
+          <p class="empty-state" id="accounts-empty" hidden>Nenhuma conta em aberto.</p>
+        </section>
+
+        <section class="panel-card product-list-panel" aria-labelledby="ledger-title">
+          <div class="panel-heading">
+            <div>
+              <span class="section-kicker">MOVIMENTAÇÕES REALIZADAS</span>
+              <h2 id="ledger-title">Histórico financeiro</h2>
+            </div>
+            <span class="count-chip" id="ledger-count">0 lançamentos</span>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Data do movimento</th>
+                  <th>Tipo</th>
+                  <th>Descrição</th>
+                  <th>Categoria</th>
+                  <th>Forma</th>
+                  <th>Valor</th>
+                </tr>
+              </thead>
+              <tbody id="ledger-rows"></tbody>
+            </table>
+          </div>
+          <p class="empty-state" id="ledger-empty" hidden>Nenhuma entrada ou saída realizada no período.</p>
+        </section>
+      </div>
+    </main>
+
+    <dialog class="payment-dialog" id="finance-payment-dialog" aria-labelledby="finance-payment-title">
+      <form id="finance-payment-form">
+        <div class="panel-heading">
+          <div>
+            <span class="section-kicker">MOVIMENTAÇÃO FINANCEIRA</span>
+            <h2 id="finance-payment-title">Registrar pagamento</h2>
+          </div>
+          <button class="dialog-close" id="close-finance-payment" type="button" aria-label="Fechar">×</button>
+        </div>
+        <p class="form-intro" id="finance-payment-summary"></p>
+        <input name="entryId" type="hidden">
+        <div class="form-grid">
+          <label class="field">
+            <span>Valor pago / recebido (R$)</span>
+            <input name="amount" id="finance-payment-amount" type="number" min="0.01" step="0.01" required>
+          </label>
+          <label class="field">
+            <span>Data</span>
+            <input name="receivedAt" id="finance-payment-date" type="date" required>
+          </label>
+        </div>
+        <label class="field">
+          <span>Forma</span>
+          <select name="method" required>
+            <option value="cash">Dinheiro</option>
+            <option value="pix">PIX</option>
+            <option value="credit_card">Cartão de crédito</option>
+            <option value="debit_card">Cartão de débito</option>
+            <option value="transfer">Transferência</option>
+            <option value="other">Outros</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Observações</span>
+          <input name="notes" maxlength="200">
+        </label>
+        <div class="form-actions">
+          <button class="button button-primary" id="confirm-finance-payment" type="submit">Confirmar movimento</button>
+          <button class="button button-secondary" id="cancel-finance-payment" type="button">Cancelar</button>
+        </div>
+      </form>
+    </dialog>
+    <script type="module" src="finance.js"></script>
+  </body>
+</html>

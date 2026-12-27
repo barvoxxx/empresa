@@ -1194,6 +1194,332 @@ h1 span {
   max-width: 340px;
 }
 
+.purchase-lines-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 9px;
+}
+
+.purchase-lines-heading .text-button {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.field-caption {
+  color: #8997af;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.purchase-line {
+  display: grid;
+  grid-template-columns: minmax(130px, 1fr) 90px 120px auto;
+  align-items: end;
+  gap: 9px;
+  padding: 11px;
+  border: 1px solid rgb(145 165 202 / 12%);
+  border-radius: 9px;
+  background: rgb(8 14 25 / 35%);
+}
+
+.purchase-line .field {
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+.purchase-line .text-button {
+  margin: 0 0 10px;
+}
+
+.purchase-total {
+  margin: 14px 0;
+  color: #9ba8bf;
+  font-size: 12px;
+  text-align: right;
+}
+
+.purchase-total strong {
+  color: #e0e8f6;
+  font-size: 15px;
+}
+
+.purchase-details {
+  max-width: 250px;
+  color: #8997af;
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.purchase-details summary {
+  width: fit-content;
+  margin-top: 5px;
+  color: #9bb7f2;
+  cursor: pointer;
+}
+
+.purchase-details span {
+  display: block;
+  margin-top: 4px;
+}
+
+.sale-totals {
+  display: grid;
+  grid-template-columns: minmax(130px, 0.6fr) 1fr;
+  align-items: end;
+  gap: 16px;
+}
+
+.sale-totals .purchase-total {
+  margin: 0 0 17px;
+}
+
+.payment-dialog {
+  width: min(520px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  padding: 25px;
+  border: 1px solid rgb(145 165 202 / 20%);
+  border-radius: 14px;
+  background: #111a2b;
+  color: #e8edf8;
+  box-shadow: 0 24px 90px rgb(0 0 0 / 55%);
+}
+
+.payment-dialog::backdrop {
+  background: rgb(3 7 15 / 76%);
+  backdrop-filter: blur(4px);
+}
+
+.payment-dialog .panel-heading {
+  margin-bottom: 9px;
+}
+
+.payment-dialog h2 {
+  margin: 7px 0 0;
+  font-size: 18px;
+}
+
+.payment-dialog .form-intro {
+  margin: 10px 0 19px;
+}
+
+.dialog-close {
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgb(145 165 202 / 20%);
+  border-radius: 8px;
+  background: transparent;
+  color: #cbd8f1;
+  cursor: pointer;
+  font-size: 22px;
+}
+
+.stock-badge-pending {
+  background: rgb(240 184 101 / 12%);
+  color: #f0bd6c;
+}
+
+.history-filter {
+  display: grid;
+  min-width: 160px;
+  gap: 6px;
+}
+
+.history-filter select {
+  min-height: 36px;
+  padding: 7px 9px;
+  border: 1px solid rgb(145 165 202 / 20%);
+  border-radius: 7px;
+  background: rgb(8 14 25 / 64%);
+  color: #e8edf8;
+  font: inherit;
+  font-size: 11px;
+}
+
+.finance-period-panel {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 16px;
+}
+
+.finance-period-fields {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.finance-period-fields .field {
+  min-width: 150px;
+  margin: 0;
+}
+
+.finance-period-fields .button {
+  min-height: 42px;
+}
+
+.finance-period-fields .text-button {
+  margin: 0 0 10px;
+  white-space: nowrap;
+}
+
+.finance-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.employee-summary {
+  display: grid;
+  margin-bottom: 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.attendance-summary {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.attendance-layout {
+  grid-template-columns: minmax(340px, 0.8fr) minmax(0, 1.2fr);
+}
+
+.attendance-date-filters {
+  display: flex;
+  min-width: min(320px, 100%);
+  gap: 10px;
+}
+
+.attendance-date-filters .field {
+  min-width: 135px;
+  flex: 1;
+}
+
+.employee-layout {
+  grid-template-columns: minmax(310px, 0.72fr) minmax(0, 1.28fr);
+}
+
+.employee-contact-cell {
+  white-space: pre-line;
+}
+
+.employee-panel-heading {
+  align-items: flex-start;
+}
+
+.finance-summary-card {
+  display: grid;
+  min-width: 0;
+  gap: 10px;
+  padding: 18px;
+  border: 1px solid rgb(145 165 202 / 15%);
+  border-radius: 12px;
+  background: linear-gradient(150deg, rgb(20 30 49 / 95%), rgb(14 21 36 / 96%));
+}
+
+.finance-summary-card > span {
+  color: #8997af;
+  font-size: 10px;
+}
+
+.finance-summary-card strong {
+  overflow-wrap: anywhere;
+  color: #e0e8f6;
+  font-size: clamp(16px, 2vw, 22px);
+  letter-spacing: -0.5px;
+}
+
+.finance-summary-card small {
+  color: #f0bd6c;
+  font-size: 9px;
+}
+
+.finance-workspace-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.cashflow-chart {
+  display: grid;
+  min-height: 190px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 8px;
+  padding: 15px 3px 4px;
+  border-bottom: 1px solid rgb(145 165 202 / 17%);
+}
+
+.cashflow-day {
+  display: grid;
+  min-width: 0;
+  grid-template-rows: 1fr auto;
+  gap: 7px;
+}
+
+.cashflow-bars {
+  display: flex;
+  height: 125px;
+  min-height: 125px;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4px;
+}
+
+.cashflow-bar {
+  width: min(18px, 35%);
+  min-height: 0;
+  border-radius: 4px 4px 0 0;
+  transition: height 180ms ease;
+}
+
+.cashflow-bar-in {
+  background: linear-gradient(180deg, #72d6aa, #318d69);
+}
+
+.cashflow-bar-out {
+  background: linear-gradient(180deg, #f0bd6c, #b67735);
+}
+
+.cashflow-day-label {
+  overflow: hidden;
+  color: #8997af;
+  font-size: 8px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cashflow-legend {
+  display: flex;
+  justify-content: center;
+  gap: 19px;
+  margin-top: 13px;
+  color: #9ba8bf;
+  font-size: 9px;
+}
+
+.cashflow-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cashflow-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.cashflow-dot-in {
+  background: #72d6aa;
+}
+
+.cashflow-dot-out {
+  background: #f0bd6c;
+}
+
 .app-header-actions {
   display: flex;
   align-items: center;
@@ -1304,6 +1630,22 @@ h1 span {
   margin: 30px auto;
 }
 
+@media (min-width: 601px) {
+  .app-topbar {
+    height: auto;
+    min-height: 84px;
+    flex-wrap: wrap;
+    padding: 12px 0;
+  }
+
+  .app-header-actions {
+    flex: 1 1 600px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+}
+
 @media (max-width: 600px) {
   .form-card,
   .admin-panel {
@@ -1321,14 +1663,21 @@ h1 span {
 
   .app-topbar {
     width: calc(100% - 40px);
+    height: auto;
+    min-height: 70px;
+    flex-wrap: wrap;
+    padding: 12px 0;
   }
 
   .app-header-actions {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-end;
     gap: 8px;
   }
 
   .company-chip {
-    max-width: 125px;
+    max-width: 110px;
     font-size: 10px;
   }
 
@@ -1366,8 +1715,69 @@ h1 span {
 
   .product-setup-grid,
   .stock-grid,
-  .table-filters {
+  .table-filters,
+  .finance-workspace-grid {
     grid-template-columns: 1fr;
+  }
+
+  .finance-period-panel {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .finance-period-fields {
+    width: 100%;
+  }
+
+  .finance-period-fields .field {
+    min-width: min(145px, calc(50% - 6px));
+    flex: 1;
+  }
+
+  .finance-period-fields .button {
+    flex: 1;
+  }
+
+  .finance-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .employee-summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .attendance-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .employee-summary .finance-summary-card {
+    padding: 13px 10px;
+  }
+
+  .employee-summary .finance-summary-card > span {
+    font-size: 9px;
+  }
+
+  .employee-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .attendance-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .employee-panel-heading {
+    flex-direction: column;
+  }
+
+  .attendance-date-filters {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .finance-summary-card {
+    padding: 15px 12px;
   }
 
   .panel-card {
@@ -1389,6 +1799,35 @@ h1 span {
 
   .data-table {
     min-width: 740px;
+  }
+
+  .purchase-line {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+  }
+
+  .purchase-line .field:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .purchase-line .text-button {
+    grid-column: 1 / -1;
+    justify-self: end;
+    margin: 0 0 10px;
+  }
+
+  .sale-totals {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .sale-totals .purchase-total {
+    margin: 0 0 17px;
+  }
+
+  .history-panel-heading {
+    align-items: flex-start;
+    flex-direction: column;
   }
 
   .admin-heading {

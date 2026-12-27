@@ -46,6 +46,437 @@ service cloud.firestore {
           || exists(/databases/$(database)/documents/companies/$(companyId)/categories/$(data.categoryId)));
     }
 
+    function validSupplier(data) {
+      return validText(data.name, 160)
+        && validOptionalText(data.taxId, 24)
+        && validOptionalText(data.phone, 40)
+        && validOptionalText(data.whatsapp, 40)
+        && validOptionalText(data.email, 254)
+        && validOptionalText(data.address, 240)
+        && validOptionalText(data.notes, 500);
+    }
+
+    function validCustomer(data) {
+      return validText(data.name, 160)
+        && validOptionalText(data.taxId, 24)
+        && validOptionalText(data.phone, 40)
+        && validOptionalText(data.whatsapp, 40)
+        && validOptionalText(data.email, 254)
+        && validOptionalText(data.address, 240)
+        && validOptionalText(data.notes, 500);
+    }
+
+    function validEmployee(data) {
+      return validText(data.name, 160)
+        && validOptionalText(data.cpf, 24)
+        && validOptionalText(data.role, 120)
+        && validOptionalText(data.admissionDate, 10)
+        && validOptionalText(data.phone, 40)
+        && validOptionalText(data.email, 254)
+        && (data.monthlySalaryCents == null
+          || (data.monthlySalaryCents is int && data.monthlySalaryCents >= 0))
+        && validOptionalText(data.schedule, 160)
+        && (data.weeklyMinutes == null
+          || (data.weeklyMinutes is int && data.weeklyMinutes >= 0 && data.weeklyMinutes <= 10080))
+        && data.status in ["active", "inactive"]
+        && data.statusChangedAt is timestamp
+        && validText(data.lastHistoryId, 200);
+    }
+
+    function validEmployeeHistory(data, historyId) {
+      return data.keys().hasOnly([
+          "employeeId", "employeeName", "action", "summary", "changedFields", "createdAt", "createdBy"
+        ])
+        && data.keys().hasAll([
+          "employeeId", "employeeName", "action", "summary", "changedFields", "createdAt", "createdBy"
+        ])
+        && validText(data.employeeId, 200)
+        && validText(data.employeeName, 160)
+        && data.action in ["created", "updated", "status_changed"]
+        && validText(data.summary, 240)
+        && data.changedFields is list
+        && data.changedFields.size() > 0
+        && data.changedFields.size() <= 10
+        && data.changedFields.hasOnly([
+          "name", "cpf", "role", "admissionDate", "phone", "email",
+          "monthlySalaryCents", "schedule", "weeklyMinutes", "status"
+        ])
+        && data.createdAt == request.time
+        && data.createdBy == request.auth.uid
+        && validText(historyId, 200);
+    }
+
+    function validTime(value) {
+      return value is string
+        && (value == "" || value.matches("^([01][0-9]|2[0-3]):[0-5][0-9]$"));
+    }
+
+    function validAttendance(data, attendanceId) {
+      return data.keys().hasOnly([
+          "employeeId", "employeeName", "workDate", "status", "punches", "expectedStart",
+          "expectedMinutes", "notes", "lastHistoryId", "createdAt", "createdBy", "updatedAt", "updatedBy"
+        ])
+        && data.keys().hasAll([
+          "employeeId", "employeeName", "workDate", "status", "punches", "expectedStart",
+          "expectedMinutes", "notes", "lastHistoryId", "createdAt", "createdBy", "updatedAt", "updatedBy"
+        ])
+        && validText(data.employeeId, 200)
+        && validText(data.employeeName, 160)
+        && validText(data.workDate, 10)
+        && data.workDate.matches("^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
+        && attendanceId == data.employeeId + "_" + data.workDate
+        && data.status in ["present", "absence"]
+        && data.punches is map
+        && data.punches.keys().hasOnly(["entry", "breakStart", "breakEnd", "exit"])
+        && data.punches.keys().hasAll(["entry", "breakStart", "breakEnd", "exit"])
+        && validTime(data.punches.entry)
+        && validTime(data.punches.breakStart)
+        && validTime(data.punches.breakEnd)
+        && validTime(data.punches.exit)
+        && (data.expectedStart == "" || validTime(data.expectedStart))
+        && (data.expectedMinutes == null
+          || (data.expectedMinutes is int && data.expectedMinutes >= 0 && data.expectedMinutes <= 1440))
+        && validOptionalText(data.notes, 500)
+        && validText(data.lastHistoryId, 200)
+        && data.createdAt is timestamp
+        && data.createdBy is string
+        && data.updatedAt is timestamp
+        && data.updatedBy is string
+        && (data.status != "absence"
+          || (validText(data.notes, 500)
+            && data.punches.entry == "" && data.punches.breakStart == ""
+            && data.punches.breakEnd == "" && data.punches.exit == ""));
+    }
+
+    function validAttendanceHistory(data, historyId) {
+      return data.keys().hasOnly([
+          "attendanceId", "employeeId", "employeeName", "workDate", "action", "summary",
+          "changedFields", "before", "after", "createdAt", "createdBy"
+        ])
+        && data.keys().hasAll([
+          "attendanceId", "employeeId", "employeeName", "workDate", "action", "summary",
+          "changedFields", "before", "after", "createdAt", "createdBy"
+        ])
+        && validText(data.attendanceId, 240)
+        && validText(data.employeeId, 200)
+        && validText(data.employeeName, 160)
+        && validText(data.workDate, 10)
+        && data.action in ["created", "updated"]
+        && validText(data.summary, 240)
+        && data.changedFields is list
+        && data.changedFields.size() > 0
+        && data.changedFields.size() <= 8
+        && data.changedFields.hasOnly([
+          "employeeId", "employeeName", "workDate", "status", "punches",
+          "expectedStart", "expectedMinutes", "notes"
+        ])
+        && data.before is map
+        && data.after is map
+        && validAttendance(data.after, data.attendanceId)
+        && data.after.employeeId == data.employeeId
+        && data.after.employeeName == data.employeeName
+        && data.after.workDate == data.workDate
+        && data.after.updatedAt == request.time
+        && data.after.updatedBy == request.auth.uid
+        && data.createdAt == request.time
+        && data.createdBy == request.auth.uid
+        && validText(historyId, 200);
+    }
+
+    function validFinanceEntry(data) {
+      return data.kind in ["payable", "receivable"]
+        && data.origin in ["manual", "purchase"]
+        && validOptionalText(data.sourceId, 200)
+        && validOptionalText(data.sourceName, 160)
+        && validText(data.category, 80)
+        && data.costType in ["", "fixed", "variable"]
+        && validText(data.description, 200)
+        && data.amountCents is int
+        && data.amountCents >= 0
+        && data.paidCents is int
+        && data.paidCents >= 0
+        && data.paidCents <= data.amountCents
+        && data.balanceCents is int
+        && data.balanceCents == data.amountCents - data.paidCents
+        && validText(data.dueDate, 10)
+        && data.status in ["pending", "partial", "paid"]
+        && (
+          (data.balanceCents == 0 && data.status == "paid")
+          || (data.balanceCents > 0 && data.paidCents == 0 && data.status == "pending")
+          || (data.balanceCents > 0 && data.paidCents > 0 && data.status == "partial")
+        )
+        && data.lastPaymentId is string
+        && validOptionalText(data.notes, 500);
+    }
+
+    function validFinancePayment(data, paymentId) {
+      return data.keys().hasOnly([
+          "amountCents", "method", "receivedAt", "notes", "recordedAt", "createdBy"
+        ])
+        && data.keys().hasAll([
+          "amountCents", "method", "receivedAt", "notes", "recordedAt", "createdBy"
+        ])
+        && data.amountCents is int
+        && data.amountCents > 0
+        && data.method in ["cash", "pix", "credit_card", "debit_card", "transfer", "other"]
+        && validText(data.receivedAt, 10)
+        && validOptionalText(data.notes, 200)
+        && data.recordedAt == request.time
+        && data.createdBy == request.auth.uid
+        && validText(paymentId, 200);
+    }
+
+    function validPurchaseItem(item) {
+      return item is map
+        && item.keys().hasOnly(["productId", "productName", "quantity", "unitCost", "subtotal"])
+        && item.keys().hasAll(["productId", "productName", "quantity", "unitCost", "subtotal"])
+        && validText(item.productId, 200)
+        && validText(item.productName, 120)
+        && item.quantity is int
+        && item.quantity > 0
+        && item.unitCost is number
+        && item.unitCost >= 0
+        && item.subtotal is number
+        && item.subtotal == item.quantity * item.unitCost;
+    }
+
+    function validPurchase(data) {
+      return validText(data.supplierId, 200)
+        && validText(data.supplierName, 160)
+        && data.items is list
+        && data.items.size() > 0
+        && data.items.size() <= 5
+        && validPurchaseItem(data.items[0])
+        && (data.items.size() < 2 || validPurchaseItem(data.items[1]))
+        && (data.items.size() < 3 || validPurchaseItem(data.items[2]))
+        && (data.items.size() < 4 || validPurchaseItem(data.items[3]))
+        && (data.items.size() < 5 || validPurchaseItem(data.items[4]))
+        && (data.items.size() < 2 || data.items[0].productId != data.items[1].productId)
+        && (data.items.size() < 3 || (
+          data.items[0].productId != data.items[2].productId
+          && data.items[1].productId != data.items[2].productId
+        ))
+        && (data.items.size() < 4 || (
+          data.items[0].productId != data.items[3].productId
+          && data.items[1].productId != data.items[3].productId
+          && data.items[2].productId != data.items[3].productId
+        ))
+        && (data.items.size() < 5 || (
+          data.items[0].productId != data.items[4].productId
+          && data.items[1].productId != data.items[4].productId
+          && data.items[2].productId != data.items[4].productId
+          && data.items[3].productId != data.items[4].productId
+        ))
+        && data.total is number
+        && data.total >= 0
+        && data.total == (
+          data.items[0].subtotal
+          + (data.items.size() > 1 ? data.items[1].subtotal : 0)
+          + (data.items.size() > 2 ? data.items[2].subtotal : 0)
+          + (data.items.size() > 3 ? data.items[3].subtotal : 0)
+          + (data.items.size() > 4 ? data.items[4].subtotal : 0)
+        )
+        && validText(data.purchaseDate, 10)
+        && (!data.keys().hasAny(["dueDate"]) || validText(data.dueDate, 10))
+        && validOptionalText(data.notes, 500);
+    }
+
+    function validSaleItem(saleId, item) {
+      return item is map
+        && item.keys().hasOnly([
+          "productId", "productName", "movementId", "quantity", "unitPriceCents", "subtotalCents"
+        ])
+        && item.keys().hasAll([
+          "productId", "productName", "movementId", "quantity", "unitPriceCents", "subtotalCents"
+        ])
+        && validText(item.productId, 200)
+        && validText(item.productName, 120)
+        && item.movementId == saleId + "_" + item.productId
+        && item.quantity is int
+        && item.quantity > 0
+        && item.unitPriceCents is int
+        && item.unitPriceCents >= 0
+        && item.subtotalCents is int
+        && item.subtotalCents == item.quantity * item.unitPriceCents;
+    }
+
+    function validSaleInstallment(installment, expectedNumber) {
+      return installment is map
+        && installment.keys().hasOnly(["number", "dueDate", "amountCents", "paidCents"])
+        && installment.keys().hasAll(["number", "dueDate", "amountCents", "paidCents"])
+        && installment.number == expectedNumber
+        && validText(installment.dueDate, 10)
+        && installment.amountCents is int
+        && installment.amountCents > 0
+        && installment.paidCents is int
+        && installment.paidCents >= 0
+        && installment.paidCents <= installment.amountCents;
+    }
+
+    function validSale(companyId, saleId, data) {
+      return validText(data.customerId, 200)
+        && validText(data.customerName, 160)
+        && data.items is list
+        && data.items.size() > 0
+        && data.items.size() <= 5
+        && validSaleItem(saleId, data.items[0])
+        && (data.items.size() < 2 || validSaleItem(saleId, data.items[1]))
+        && (data.items.size() < 3 || validSaleItem(saleId, data.items[2]))
+        && (data.items.size() < 4 || validSaleItem(saleId, data.items[3]))
+        && (data.items.size() < 5 || validSaleItem(saleId, data.items[4]))
+        && (data.items.size() < 2 || data.items[0].productId != data.items[1].productId)
+        && (data.items.size() < 3 || (
+          data.items[0].productId != data.items[2].productId
+          && data.items[1].productId != data.items[2].productId
+        ))
+        && (data.items.size() < 4 || (
+          data.items[0].productId != data.items[3].productId
+          && data.items[1].productId != data.items[3].productId
+          && data.items[2].productId != data.items[3].productId
+        ))
+        && (data.items.size() < 5 || (
+          data.items[0].productId != data.items[4].productId
+          && data.items[1].productId != data.items[4].productId
+          && data.items[2].productId != data.items[4].productId
+          && data.items[3].productId != data.items[4].productId
+        ))
+        && data.subtotalCents is int
+        && data.subtotalCents == data.items[0].subtotalCents
+          + (data.items.size() > 1 ? data.items[1].subtotalCents : 0)
+          + (data.items.size() > 2 ? data.items[2].subtotalCents : 0)
+          + (data.items.size() > 3 ? data.items[3].subtotalCents : 0)
+          + (data.items.size() > 4 ? data.items[4].subtotalCents : 0)
+        && data.discountCents is int
+        && data.discountCents >= 0
+        && data.discountCents <= data.subtotalCents
+        && data.totalCents is int
+        && data.totalCents > 0
+        && data.totalCents == data.subtotalCents - data.discountCents
+        && validText(data.saleDate, 10)
+        && data.paymentMethod in ["cash", "pix", "credit_card", "debit_card", "transfer", "other"]
+        && data.installmentCount is int
+        && data.installmentCount > 0
+        && data.installmentCount <= 12
+        && data.installments is list
+        && data.installments.size() == data.installmentCount
+        && validSaleInstallment(data.installments[0], 1)
+        && (data.installments.size() < 2 || validSaleInstallment(data.installments[1], 2))
+        && (data.installments.size() < 3 || validSaleInstallment(data.installments[2], 3))
+        && (data.installments.size() < 4 || validSaleInstallment(data.installments[3], 4))
+        && (data.installments.size() < 5 || validSaleInstallment(data.installments[4], 5))
+        && (data.installments.size() < 6 || validSaleInstallment(data.installments[5], 6))
+        && (data.installments.size() < 7 || validSaleInstallment(data.installments[6], 7))
+        && (data.installments.size() < 8 || validSaleInstallment(data.installments[7], 8))
+        && (data.installments.size() < 9 || validSaleInstallment(data.installments[8], 9))
+        && (data.installments.size() < 10 || validSaleInstallment(data.installments[9], 10))
+        && (data.installments.size() < 11 || validSaleInstallment(data.installments[10], 11))
+        && (data.installments.size() < 12 || validSaleInstallment(data.installments[11], 12))
+        && data.totalCents == data.installments[0].amountCents
+          + (data.installments.size() > 1 ? data.installments[1].amountCents : 0)
+          + (data.installments.size() > 2 ? data.installments[2].amountCents : 0)
+          + (data.installments.size() > 3 ? data.installments[3].amountCents : 0)
+          + (data.installments.size() > 4 ? data.installments[4].amountCents : 0)
+          + (data.installments.size() > 5 ? data.installments[5].amountCents : 0)
+          + (data.installments.size() > 6 ? data.installments[6].amountCents : 0)
+          + (data.installments.size() > 7 ? data.installments[7].amountCents : 0)
+          + (data.installments.size() > 8 ? data.installments[8].amountCents : 0)
+          + (data.installments.size() > 9 ? data.installments[9].amountCents : 0)
+          + (data.installments.size() > 10 ? data.installments[10].amountCents : 0)
+          + (data.installments.size() > 11 ? data.installments[11].amountCents : 0)
+        && data.paidCents is int
+        && data.paidCents >= 0
+        && data.paidCents <= data.totalCents
+        && data.paidCents == data.installments[0].paidCents
+          + (data.installments.size() > 1 ? data.installments[1].paidCents : 0)
+          + (data.installments.size() > 2 ? data.installments[2].paidCents : 0)
+          + (data.installments.size() > 3 ? data.installments[3].paidCents : 0)
+          + (data.installments.size() > 4 ? data.installments[4].paidCents : 0)
+          + (data.installments.size() > 5 ? data.installments[5].paidCents : 0)
+          + (data.installments.size() > 6 ? data.installments[6].paidCents : 0)
+          + (data.installments.size() > 7 ? data.installments[7].paidCents : 0)
+          + (data.installments.size() > 8 ? data.installments[8].paidCents : 0)
+          + (data.installments.size() > 9 ? data.installments[9].paidCents : 0)
+          + (data.installments.size() > 10 ? data.installments[10].paidCents : 0)
+          + (data.installments.size() > 11 ? data.installments[11].paidCents : 0)
+        && data.balanceCents is int
+        && data.balanceCents == data.totalCents - data.paidCents
+        && data.status in ["pending", "partial", "paid"]
+        && data.payments is list
+        && data.payments.size() <= 500
+        && data.stockAppliedBy is string
+        && data.lastPaymentId is string
+        && validOptionalText(data.notes, 500);
+    }
+
+    function validSalePayment(data, saleId, paymentId) {
+      return data.keys().hasOnly([
+          "amountCents", "installmentNumber", "method", "receivedAt", "notes", "recordedAt", "createdBy"
+        ])
+        && data.keys().hasAll([
+          "amountCents", "installmentNumber", "method", "receivedAt", "notes", "recordedAt", "createdBy"
+        ])
+        && data.amountCents is int
+        && data.amountCents > 0
+        && data.installmentNumber is int
+        && data.installmentNumber > 0
+        && data.installmentNumber <= 12
+        && data.method in ["cash", "pix", "credit_card", "debit_card", "transfer", "other"]
+        && validText(data.receivedAt, 10)
+        && validOptionalText(data.notes, 200)
+        && data.recordedAt == request.time
+        && data.createdBy == request.auth.uid
+        && validText(paymentId, 200)
+        && validText(saleId, 200);
+    }
+
+    function validSaleStockItem(companyId, saleId, item) {
+      let movementPath = /databases/$(database)/documents/companies/$(companyId)/stockMovements/$(item.movementId);
+      return item.movementId == saleId + "_" + item.productId
+        && !exists(movementPath)
+        && existsAfter(movementPath)
+        && getAfter(movementPath).data.productId == item.productId
+        && getAfter(movementPath).data.type == "exit"
+        && getAfter(movementPath).data.quantity == item.quantity
+        && getAfter(movementPath).data.reason == "Venda " + saleId
+        && getAfter(movementPath).data.createdBy == request.auth.uid
+        && getAfter(movementPath).data.stockBefore - getAfter(movementPath).data.stockAfter == item.quantity;
+    }
+
+    function validSaleStock(companyId, saleId, items) {
+      return validSaleStockItem(companyId, saleId, items[0])
+        && (items.size() < 2 || validSaleStockItem(companyId, saleId, items[1]))
+        && (items.size() < 3 || validSaleStockItem(companyId, saleId, items[2]))
+        && (items.size() < 4 || validSaleStockItem(companyId, saleId, items[3]))
+        && (items.size() < 5 || validSaleStockItem(companyId, saleId, items[4]));
+    }
+
+    function validInstallmentChange(oldList, newList, payment, number) {
+      return oldList.size() < number
+        || (payment.installmentNumber == number
+          ? newList[number - 1].number == oldList[number - 1].number
+            && newList[number - 1].dueDate == oldList[number - 1].dueDate
+            && newList[number - 1].amountCents == oldList[number - 1].amountCents
+            && newList[number - 1].paidCents == oldList[number - 1].paidCents + payment.amountCents
+          : newList[number - 1] == oldList[number - 1]);
+    }
+
+    function validSaleInstallmentUpdate(oldList, newList, payment) {
+      return newList is list
+        && newList.size() == oldList.size()
+        && validInstallmentChange(oldList, newList, payment, 1)
+        && validInstallmentChange(oldList, newList, payment, 2)
+        && validInstallmentChange(oldList, newList, payment, 3)
+        && validInstallmentChange(oldList, newList, payment, 4)
+        && validInstallmentChange(oldList, newList, payment, 5)
+        && validInstallmentChange(oldList, newList, payment, 6)
+        && validInstallmentChange(oldList, newList, payment, 7)
+        && validInstallmentChange(oldList, newList, payment, 8)
+        && validInstallmentChange(oldList, newList, payment, 9)
+        && validInstallmentChange(oldList, newList, payment, 10)
+        && validInstallmentChange(oldList, newList, payment, 11)
+        && validInstallmentChange(oldList, newList, payment, 12);
+    }
+
     match /companies/{companyId} {
       allow get: if isPlatformAdmin()
         || (signedIn()
@@ -98,6 +529,392 @@ service cloud.firestore {
         && request.resource.data.reviewedBy == request.auth.uid
         && request.resource.data.reviewedAt == request.time;
       allow delete: if false;
+
+      match /suppliers/{supplierId} {
+        allow get, list: if ownsActiveCompany(companyId);
+        allow create: if ownsActiveCompany(companyId)
+          && request.resource.data.keys().hasOnly([
+            "name", "taxId", "phone", "whatsapp", "email", "address", "notes",
+            "createdAt", "createdBy", "updatedAt", "updatedBy"
+          ])
+          && request.resource.data.keys().hasAll([
+            "name", "taxId", "phone", "whatsapp", "email", "address", "notes",
+            "createdAt", "createdBy", "updatedAt", "updatedBy"
+          ])
+          && validSupplier(request.resource.data)
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.createdBy == request.auth.uid
+          && request.resource.data.updatedBy == request.auth.uid;
+        allow update: if ownsActiveCompany(companyId)
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(["name", "taxId", "phone", "whatsapp", "email", "address", "notes", "updatedAt", "updatedBy"])
+          && validSupplier(request.resource.data)
+          && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.createdBy == resource.data.createdBy
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.updatedBy == request.auth.uid;
+        allow delete: if ownsActiveCompany(companyId);
+      }
+
+      match /customers/{customerId} {
+        allow get, list: if ownsActiveCompany(companyId);
+        allow create: if ownsActiveCompany(companyId)
+          && request.resource.data.keys().hasOnly([
+            "name", "taxId", "phone", "whatsapp", "email", "address", "notes",
+            "createdAt", "createdBy", "updatedAt", "updatedBy"
+          ])
+          && request.resource.data.keys().hasAll([
+            "name", "taxId", "phone", "whatsapp", "email", "address", "notes",
+            "createdAt", "createdBy", "updatedAt", "updatedBy"
+          ])
+          && validCustomer(request.resource.data)
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.createdBy == request.auth.uid
+          && request.resource.data.updatedBy == request.auth.uid;
+        allow update: if ownsActiveCompany(companyId)
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(["name", "taxId", "phone", "whatsapp", "email", "address", "notes", "updatedAt", "updatedBy"])
+          && validCustomer(request.resource.data)
+          && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.createdBy == resource.data.createdBy
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.updatedBy == request.auth.uid;
+        allow delete: if ownsActiveCompany(companyId);
+      }
+
+      match /sales/{saleId} {
+        allow get, list: if ownsActiveCompany(companyId);
+        allow create: if ownsActiveCompany(companyId)
+          && request.resource.data.keys().hasOnly([
+            "customerId", "customerName", "items", "subtotalCents", "discountCents", "totalCents",
+            "saleDate", "paymentMethod", "installmentCount", "installments", "payments", "paidCents",
+            "balanceCents", "status", "stockAppliedAt", "stockAppliedBy", "lastPaymentId", "notes",
+            "createdAt", "createdBy", "updatedAt", "updatedBy"
+          ])
+          && request.resource.data.keys().hasAll([
+            "customerId", "customerName", "items", "subtotalCents", "discountCents", "totalCents",
+            "saleDate", "paymentMethod", "installmentCount", "installments", "payments", "paidCents",
+            "balanceCents", "status", "stockAppliedAt", "stockAppliedBy", "lastPaymentId", "notes",
+            "createdAt", "createdBy", "updatedAt", "updatedBy"
+          ])
+          && validSale(companyId, saleId, request.resource.data)
+          && exists(/databases/$(database)/documents/companies/$(companyId)/customers/$(request.resource.data.customerId))
+          && get(/databases/$(database)/documents/companies/$(companyId)/customers/$(request.resource.data.customerId)).data.name
+            == request.resource.data.customerName
+          && request.resource.data.payments.size() == 0
+          && request.resource.data.paidCents == 0
+          && request.resource.data.balanceCents == request.resource.data.totalCents
+          && request.resource.data.status == "pending"
+          && request.resource.data.stockAppliedAt == null
+          && request.resource.data.stockAppliedBy == ""
+          && request.resource.data.lastPaymentId == ""
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.createdBy == request.auth.uid
+          && request.resource.data.updatedBy == request.auth.uid;
+        allow update: if ownsActiveCompany(companyId)
+          && resource.data.status in ["pending", "partial"]
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            "payments", "paidCents", "balanceCents", "installments", "status",
+            "stockAppliedAt", "stockAppliedBy", "lastPaymentId", "updatedAt", "updatedBy"
+          ])
+          && validSale(companyId, saleId, request.resource.data)
+          && request.resource.data.payments.size() == resource.data.payments.size() + 1
+          && request.resource.data.payments.toSet().hasAll(resource.data.payments.toSet())
+          && request.resource.data.payments[resource.data.payments.size()] == request.resource.data.lastPaymentId
+          && existsAfter(/databases/$(database)/documents/companies/$(companyId)/sales/$(saleId)/payments/$(request.resource.data.lastPaymentId))
+          && getAfter(/databases/$(database)/documents/companies/$(companyId)/sales/$(saleId)/payments/$(request.resource.data.lastPaymentId)).data.amountCents
+            == request.resource.data.paidCents - resource.data.paidCents
+          && getAfter(/databases/$(database)/documents/companies/$(companyId)/sales/$(saleId)/payments/$(request.resource.data.lastPaymentId)).data.installmentNumber
+            == request.resource.data.installments[
+              getAfter(/databases/$(database)/documents/companies/$(companyId)/sales/$(saleId)/payments/$(request.resource.data.lastPaymentId)).data.installmentNumber - 1
+            ].number
+          && validSaleInstallmentUpdate(
+            resource.data.installments,
+            request.resource.data.installments,
+            getAfter(/databases/$(database)/documents/companies/$(companyId)/sales/$(saleId)/payments/$(request.resource.data.lastPaymentId)).data
+          )
+          && request.resource.data.paidCents > resource.data.paidCents
+          && request.resource.data.paidCents <= request.resource.data.totalCents
+          && request.resource.data.balanceCents == request.resource.data.totalCents - request.resource.data.paidCents
+          && request.resource.data.status == (request.resource.data.balanceCents == 0 ? "paid" : "partial")
+          && (
+            (resource.data.stockAppliedAt == null
+              && request.resource.data.stockAppliedAt == request.time
+              && request.resource.data.stockAppliedBy == request.auth.uid
+              && resource.data.paidCents == 0
+              && validSaleStock(companyId, saleId, request.resource.data.items))
+            || (resource.data.stockAppliedAt != null
+              && request.resource.data.stockAppliedAt == resource.data.stockAppliedAt
+              && request.resource.data.stockAppliedBy == resource.data.stockAppliedBy)
+          )
+          && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.createdBy == resource.data.createdBy
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.updatedBy == request.auth.uid;
+        allow delete: if false;
+
+        match /payments/{paymentId} {
+          allow get, list: if ownsActiveCompany(companyId);
+          allow create: if ownsActiveCompany(companyId)
+            && validSalePayment(request.resource.data, saleId, paymentId)
+            && exists(/databases/$(database)/documents/companies/$(companyId)/sales/$(saleId))
+            && get(/databases/$(database)/documents/companies/$(companyId)/sales/$(saleId)).data.status in ["pending", "partial"]
+            && existsAfter(/databases/$(database)/documents/companies/$(companyId)/sales/$(saleId))
+            && getAfter(/databases/$(database)/documents/companies/$(companyId)/sales/$(saleId)).data.lastPaymentId == paymentId
+            && getAfter(/databases/$(database)/documents/companies/$(companyId)/sales/$(saleId)).data.paidCents
+              == get(/databases/$(database)/documents/companies/$(companyId)/sales/$(saleId)).data.paidCents
+                + request.resource.data.amountCents
+            && getAfter(/databases/$(database)/documents/companies/$(companyId)/sales/$(saleId)).data.payments[
+              get(/databases/$(database)/documents/companies/$(companyId)/sales/$(saleId)).data.payments.size()
+            ] == paymentId;
+          allow update, delete: if false;
+        }
+      }
+
+      match /financeEntries/{entryId} {
+        allow get, list: if ownsActiveCompany(companyId);
+        allow create: if ownsActiveCompany(companyId)
+          && request.resource.data.keys().hasOnly([
+            "kind", "origin", "sourceId", "sourceName", "category", "costType", "description", "amountCents",
+            "paidCents", "balanceCents", "dueDate", "status", "lastPaymentId", "notes",
+            "createdAt", "createdBy", "updatedAt", "updatedBy"
+          ])
+          && request.resource.data.keys().hasAll([
+            "kind", "origin", "sourceId", "sourceName", "category", "costType", "description", "amountCents",
+            "paidCents", "balanceCents", "dueDate", "status", "lastPaymentId", "notes",
+            "createdAt", "createdBy", "updatedAt", "updatedBy"
+          ])
+          && validFinanceEntry(request.resource.data)
+          && request.resource.data.paidCents == 0
+          && request.resource.data.balanceCents == request.resource.data.amountCents
+          && request.resource.data.lastPaymentId == ""
+          && (
+            (request.resource.data.origin == "manual"
+              && request.resource.data.sourceId == ""
+              && request.resource.data.sourceName == ""
+              && request.resource.data.amountCents > 0)
+            || (request.resource.data.origin == "purchase"
+              && request.resource.data.kind == "payable"
+              && request.resource.data.sourceId != ""
+              && entryId == "purchase_" + request.resource.data.sourceId
+              && existsAfter(/databases/$(database)/documents/companies/$(companyId)/purchases/$(request.resource.data.sourceId))
+              && getAfter(/databases/$(database)/documents/companies/$(companyId)/purchases/$(request.resource.data.sourceId)).data.status == "confirmed"
+              && getAfter(/databases/$(database)/documents/companies/$(companyId)/purchases/$(request.resource.data.sourceId)).data.supplierName
+                == request.resource.data.sourceName)
+          )
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.createdBy == request.auth.uid
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.updatedBy == request.auth.uid;
+        allow update: if ownsActiveCompany(companyId)
+          && resource.data.status in ["pending", "partial"]
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            "paidCents", "balanceCents", "status", "lastPaymentId", "updatedAt", "updatedBy"
+          ])
+          && validFinanceEntry(request.resource.data)
+          && request.resource.data.paidCents > resource.data.paidCents
+          && request.resource.data.lastPaymentId != resource.data.lastPaymentId
+          && existsAfter(/databases/$(database)/documents/companies/$(companyId)/financeEntries/$(entryId)/payments/$(request.resource.data.lastPaymentId))
+          && getAfter(/databases/$(database)/documents/companies/$(companyId)/financeEntries/$(entryId)/payments/$(request.resource.data.lastPaymentId)).data.amountCents
+            == request.resource.data.paidCents - resource.data.paidCents
+          && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.createdBy == resource.data.createdBy
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.updatedBy == request.auth.uid;
+        allow delete: if false;
+
+        match /payments/{paymentId} {
+          allow get, list: if ownsActiveCompany(companyId);
+          allow create: if ownsActiveCompany(companyId)
+            && validFinancePayment(request.resource.data, paymentId)
+            && exists(/databases/$(database)/documents/companies/$(companyId)/financeEntries/$(entryId))
+            && get(/databases/$(database)/documents/companies/$(companyId)/financeEntries/$(entryId)).data.status in ["pending", "partial"]
+            && existsAfter(/databases/$(database)/documents/companies/$(companyId)/financeEntries/$(entryId))
+            && getAfter(/databases/$(database)/documents/companies/$(companyId)/financeEntries/$(entryId)).data.lastPaymentId == paymentId
+            && getAfter(/databases/$(database)/documents/companies/$(companyId)/financeEntries/$(entryId)).data.paidCents
+              == get(/databases/$(database)/documents/companies/$(companyId)/financeEntries/$(entryId)).data.paidCents
+                + request.resource.data.amountCents;
+          allow update, delete: if false;
+        }
+      }
+
+      match /attendance/{attendanceId} {
+        allow get, list: if ownsActiveCompany(companyId);
+        allow create: if ownsActiveCompany(companyId)
+          && validAttendance(request.resource.data, attendanceId)
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.createdBy == request.auth.uid
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.updatedBy == request.auth.uid
+          && exists(/databases/$(database)/documents/companies/$(companyId)/employees/$(request.resource.data.employeeId))
+          && get(/databases/$(database)/documents/companies/$(companyId)/employees/$(request.resource.data.employeeId)).data.name
+            == request.resource.data.employeeName
+          && existsAfter(/databases/$(database)/documents/companies/$(companyId)/attendanceHistory/$(request.resource.data.lastHistoryId))
+          && getAfter(/databases/$(database)/documents/companies/$(companyId)/attendanceHistory/$(request.resource.data.lastHistoryId)).data.action == "created"
+          && getAfter(/databases/$(database)/documents/companies/$(companyId)/attendanceHistory/$(request.resource.data.lastHistoryId)).data.after
+            == request.resource.data;
+        allow update: if ownsActiveCompany(companyId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            "employeeId", "employeeName", "workDate", "status", "punches", "expectedStart",
+            "expectedMinutes", "notes", "lastHistoryId", "updatedAt", "updatedBy"
+          ])
+          && validAttendance(request.resource.data, attendanceId)
+          && request.resource.data.employeeId == resource.data.employeeId
+          && request.resource.data.workDate == resource.data.workDate
+          && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.createdBy == resource.data.createdBy
+          && exists(/databases/$(database)/documents/companies/$(companyId)/employees/$(request.resource.data.employeeId))
+          && get(/databases/$(database)/documents/companies/$(companyId)/employees/$(request.resource.data.employeeId)).data.name
+            == request.resource.data.employeeName
+          && request.resource.data.lastHistoryId != resource.data.lastHistoryId
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.updatedBy == request.auth.uid
+          && existsAfter(/databases/$(database)/documents/companies/$(companyId)/attendanceHistory/$(request.resource.data.lastHistoryId))
+          && getAfter(/databases/$(database)/documents/companies/$(companyId)/attendanceHistory/$(request.resource.data.lastHistoryId)).data.action == "updated"
+          && getAfter(/databases/$(database)/documents/companies/$(companyId)/attendanceHistory/$(request.resource.data.lastHistoryId)).data.before == resource.data
+          && getAfter(/databases/$(database)/documents/companies/$(companyId)/attendanceHistory/$(request.resource.data.lastHistoryId)).data.after
+            == request.resource.data;
+        allow delete: if false;
+      }
+
+      match /attendanceHistory/{historyId} {
+        allow get, list: if ownsActiveCompany(companyId);
+        allow create: if ownsActiveCompany(companyId)
+          && validAttendanceHistory(request.resource.data, historyId)
+          && existsAfter(/databases/$(database)/documents/companies/$(companyId)/attendance/$(request.resource.data.attendanceId))
+          && getAfter(/databases/$(database)/documents/companies/$(companyId)/attendance/$(request.resource.data.attendanceId)).data.lastHistoryId == historyId
+          && getAfter(/databases/$(database)/documents/companies/$(companyId)/attendance/$(request.resource.data.attendanceId)).data.employeeId
+            == request.resource.data.employeeId
+          && (
+            (request.resource.data.action == "created"
+              && !exists(/databases/$(database)/documents/companies/$(companyId)/attendance/$(request.resource.data.attendanceId))
+              && request.resource.data.before.keys().size() == 0)
+            || (request.resource.data.action == "updated"
+              && exists(/databases/$(database)/documents/companies/$(companyId)/attendance/$(request.resource.data.attendanceId))
+              && request.resource.data.before
+                == get(/databases/$(database)/documents/companies/$(companyId)/attendance/$(request.resource.data.attendanceId)).data)
+          );
+        allow update, delete: if false;
+      }
+
+      match /employees/{employeeId} {
+        allow get, list: if ownsActiveCompany(companyId);
+        allow create: if ownsActiveCompany(companyId)
+          && request.resource.data.keys().hasOnly([
+            "name", "cpf", "role", "admissionDate", "phone", "email", "monthlySalaryCents",
+            "schedule", "weeklyMinutes", "status", "statusChangedAt", "lastHistoryId",
+            "createdAt", "createdBy", "updatedAt", "updatedBy"
+          ])
+          && request.resource.data.keys().hasAll([
+            "name", "cpf", "role", "admissionDate", "phone", "email", "monthlySalaryCents",
+            "schedule", "weeklyMinutes", "status", "statusChangedAt", "lastHistoryId",
+            "createdAt", "createdBy", "updatedAt", "updatedBy"
+          ])
+          && validEmployee(request.resource.data)
+          && request.resource.data.status == "active"
+          && request.resource.data.statusChangedAt == request.time
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.createdBy == request.auth.uid
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.updatedBy == request.auth.uid
+          && existsAfter(/databases/$(database)/documents/companies/$(companyId)/employeeHistory/$(request.resource.data.lastHistoryId))
+          && getAfter(/databases/$(database)/documents/companies/$(companyId)/employeeHistory/$(request.resource.data.lastHistoryId)).data.employeeId == employeeId
+          && getAfter(/databases/$(database)/documents/companies/$(companyId)/employeeHistory/$(request.resource.data.lastHistoryId)).data.action == "created";
+        allow update: if ownsActiveCompany(companyId)
+          && request.resource.data.keys().hasOnly([
+            "name", "cpf", "role", "admissionDate", "phone", "email", "monthlySalaryCents",
+            "schedule", "weeklyMinutes", "status", "statusChangedAt", "lastHistoryId",
+            "createdAt", "createdBy", "updatedAt", "updatedBy"
+          ])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            "name", "cpf", "role", "admissionDate", "phone", "email", "monthlySalaryCents",
+            "schedule", "weeklyMinutes", "status", "statusChangedAt", "lastHistoryId",
+            "updatedAt", "updatedBy"
+          ])
+          && validEmployee(request.resource.data)
+          && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.createdBy == resource.data.createdBy
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.updatedBy == request.auth.uid
+          && request.resource.data.lastHistoryId != resource.data.lastHistoryId
+          && existsAfter(/databases/$(database)/documents/companies/$(companyId)/employeeHistory/$(request.resource.data.lastHistoryId))
+          && getAfter(/databases/$(database)/documents/companies/$(companyId)/employeeHistory/$(request.resource.data.lastHistoryId)).data.employeeId == employeeId
+          && getAfter(/databases/$(database)/documents/companies/$(companyId)/employeeHistory/$(request.resource.data.lastHistoryId)).data.employeeName == request.resource.data.name
+          && getAfter(/databases/$(database)/documents/companies/$(companyId)/employeeHistory/$(request.resource.data.lastHistoryId)).data.createdBy == request.auth.uid
+          && getAfter(/databases/$(database)/documents/companies/$(companyId)/employeeHistory/$(request.resource.data.lastHistoryId)).data.action
+            == (request.resource.data.status == resource.data.status ? "updated" : "status_changed")
+          && (
+            (request.resource.data.status == resource.data.status
+              && request.resource.data.statusChangedAt == resource.data.statusChangedAt)
+            || (request.resource.data.status != resource.data.status
+              && request.resource.data.statusChangedAt == request.time
+              && getAfter(/databases/$(database)/documents/companies/$(companyId)/employeeHistory/$(request.resource.data.lastHistoryId)).data.changedFields == ["status"])
+          );
+        allow delete: if false;
+      }
+
+      match /employeeHistory/{historyId} {
+        allow get, list: if ownsActiveCompany(companyId);
+        allow create: if ownsActiveCompany(companyId)
+          && validEmployeeHistory(request.resource.data, historyId)
+          && existsAfter(/databases/$(database)/documents/companies/$(companyId)/employees/$(request.resource.data.employeeId))
+          && getAfter(/databases/$(database)/documents/companies/$(companyId)/employees/$(request.resource.data.employeeId)).data.lastHistoryId == historyId
+          && getAfter(/databases/$(database)/documents/companies/$(companyId)/employees/$(request.resource.data.employeeId)).data.name
+            == request.resource.data.employeeName
+          && getAfter(/databases/$(database)/documents/companies/$(companyId)/employees/$(request.resource.data.employeeId)).data.updatedAt == request.time
+          && getAfter(/databases/$(database)/documents/companies/$(companyId)/employees/$(request.resource.data.employeeId)).data.updatedBy == request.auth.uid
+          && (
+            (request.resource.data.action == "created"
+              && !exists(/databases/$(database)/documents/companies/$(companyId)/employees/$(request.resource.data.employeeId)))
+            || (request.resource.data.action == "updated"
+              && exists(/databases/$(database)/documents/companies/$(companyId)/employees/$(request.resource.data.employeeId))
+              && get(/databases/$(database)/documents/companies/$(companyId)/employees/$(request.resource.data.employeeId)).data.status
+                == getAfter(/databases/$(database)/documents/companies/$(companyId)/employees/$(request.resource.data.employeeId)).data.status)
+            || (request.resource.data.action == "status_changed"
+              && exists(/databases/$(database)/documents/companies/$(companyId)/employees/$(request.resource.data.employeeId))
+              && get(/databases/$(database)/documents/companies/$(companyId)/employees/$(request.resource.data.employeeId)).data.status
+                != getAfter(/databases/$(database)/documents/companies/$(companyId)/employees/$(request.resource.data.employeeId)).data.status
+              && request.resource.data.changedFields == ["status"])
+          );
+        allow update, delete: if false;
+      }
+
+      match /purchases/{purchaseId} {
+        allow get, list: if ownsActiveCompany(companyId);
+        allow create: if ownsActiveCompany(companyId)
+          && request.resource.data.keys().hasOnly([
+            "supplierId", "supplierName", "items", "total", "purchaseDate", "notes", "status",
+            "dueDate", "createdAt", "createdBy", "updatedAt", "updatedBy"
+          ])
+          && request.resource.data.keys().hasAll([
+            "supplierId", "supplierName", "items", "total", "purchaseDate", "notes", "status",
+            "createdAt", "createdBy", "updatedAt", "updatedBy"
+          ])
+          && validPurchase(request.resource.data)
+          && request.resource.data.status == "draft"
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.createdBy == request.auth.uid
+          && request.resource.data.updatedBy == request.auth.uid;
+        allow update: if ownsActiveCompany(companyId)
+          && resource.data.status == "draft"
+          && validPurchase(request.resource.data)
+          && existsAfter(/databases/$(database)/documents/companies/$(companyId)/financeEntries/$("purchase_" + purchaseId))
+          && getAfter(/databases/$(database)/documents/companies/$(companyId)/financeEntries/$("purchase_" + purchaseId)).data.sourceId == purchaseId
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            "status", "confirmedAt", "confirmedBy", "stockAppliedAt", "updatedAt", "updatedBy"
+          ])
+          && request.resource.data.status == "confirmed"
+          && request.resource.data.confirmedAt == request.time
+          && request.resource.data.stockAppliedAt == request.time
+          && request.resource.data.confirmedBy == request.auth.uid
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.updatedBy == request.auth.uid;
+        allow delete: if ownsActiveCompany(companyId) && resource.data.status == "draft";
+      }
 
       match /categories/{categoryId} {
         allow get, list: if ownsActiveCompany(companyId);

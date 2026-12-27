@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b1120">
+    <title>Funcionários — Gestão</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body class="form-page">
+    <header class="topbar app-topbar">
+      <a class="brand" href="app.html" aria-label="Voltar ao painel">
+        <span class="brand-mark" aria-hidden="true">G</span>
+        <span>gestão<span class="brand-period">.</span></span>
+      </a>
+      <div class="app-header-actions">
+        <span class="company-chip" id="company-name">Carregando empresa...</span>
+        <a class="button button-secondary" href="finance.html">Financeiro</a>
+        <a class="button button-secondary" href="attendance.html">Controle de ponto</a>
+        <button class="button button-secondary" id="employees-sign-out" type="button">Sair</button>
+      </div>
+    </header>
+    <main class="products-main">
+      <p class="app-loading" id="employees-loading" role="status" aria-live="polite">Validando acesso...</p>
+      <section class="form-card app-error" id="employees-error" hidden aria-labelledby="employees-error-title">
+        <span class="section-kicker">ACESSO NÃO VALIDADO</span>
+        <h1 class="form-title" id="employees-error-title">Não foi possível abrir funcionários.</h1>
+        <p class="form-intro" id="employees-error-message"></p>
+      </section>
+      <div id="employees-content" hidden>
+        <div class="products-heading">
+          <div>
+            <span class="section-kicker">EQUIPE DA EMPRESA</span>
+            <h1 class="form-title">Funcionários</h1>
+            <p class="form-intro">Gerencie os registros internos da equipe. Funcionários não recebem login nem acesso ao sistema.</p>
+          </div>
+          <a class="button button-secondary" href="app.html">Voltar ao painel</a>
+        </div>
+        <p class="form-message" id="employees-message" role="status" aria-live="polite"></p>
+
+        <div class="employee-summary" aria-label="Resumo da equipe">
+          <article class="finance-summary-card">
+            <span>Total de funcionários</span>
+            <strong id="employee-total">0</strong>
+          </article>
+          <article class="finance-summary-card">
+            <span>Ativos</span>
+            <strong id="employee-active">0</strong>
+          </article>
+          <article class="finance-summary-card">
+            <span>Desligados</span>
+            <strong id="employee-inactive">0</strong>
+          </article>
+        </div>
+
+        <div class="product-setup-grid employee-layout">
+          <section class="panel-card" aria-labelledby="employee-form-title">
+            <div class="panel-heading">
+              <div>
+                <span class="section-kicker">CADASTRO INTERNO</span>
+                <h2 id="employee-form-title">Novo funcionário</h2>
+              </div>
+            </div>
+            <form id="employee-form">
+              <input name="employeeId" type="hidden">
+              <div class="form-grid">
+                <label class="field">
+                  <span>Nome *</span>
+                  <input name="name" required maxlength="160" autocomplete="off">
+                </label>
+                <label class="field">
+                  <span>CPF</span>
+                  <input name="cpf" maxlength="24" autocomplete="off">
+                </label>
+                <label class="field">
+                  <span>Cargo</span>
+                  <input name="role" maxlength="120">
+                </label>
+                <label class="field">
+                  <span>Data de admissão</span>
+                  <input name="admissionDate" type="date">
+                </label>
+                <label class="field">
+                  <span>Telefone</span>
+                  <input name="phone" type="tel" maxlength="40" autocomplete="off">
+                </label>
+                <label class="field">
+                  <span>E-mail</span>
+                  <input name="email" type="email" maxlength="254" autocomplete="off">
+                </label>
+                <label class="field">
+                  <span>Salário mensal (R$)</span>
+                  <input name="monthlySalary" type="number" min="0" step="0.01">
+                </label>
+                <label class="field">
+                  <span>Carga horária semanal (horas)</span>
+                  <input name="weeklyHours" type="number" min="0" max="168" step="0.25">
+                </label>
+                <label class="field field-wide">
+                  <span>Jornada / escala</span>
+                  <input name="schedule" maxlength="160" placeholder="Descrição informativa da jornada">
+                </label>
+              </div>
+              <p class="form-footnote form-footnote-left">Os dados salariais e de jornada são registros informativos. Cálculos e regras trabalhistas não são presumidos.</p>
+              <div class="form-actions">
+                <button class="button button-primary" id="save-employee" type="submit">Cadastrar funcionário</button>
+                <button class="button button-secondary" id="cancel-employee-edit" type="button" hidden>Cancelar edição</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="panel-card employee-list-panel" aria-labelledby="employee-list-title">
+            <div class="panel-heading employee-panel-heading">
+              <div>
+                <span class="section-kicker">LISTA DA EQUIPE</span>
+                <h2 id="employee-list-title">Funcionários cadastrados</h2>
+              </div>
+              <span class="count-chip" id="employee-count">0 registros</span>
+            </div>
+            <div class="table-filters">
+              <label class="field">
+                <span>Pesquisar</span>
+                <input id="employee-search" type="search" placeholder="Nome, CPF ou cargo">
+              </label>
+              <label class="field">
+                <span>Situação</span>
+                <select id="employee-status-filter">
+                  <option value="">Todos</option>
+                  <option value="active">Ativos</option>
+                  <option value="inactive">Desligados</option>
+                </select>
+              </label>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Funcionário</th>
+                    <th>Contato / admissão</th>
+                    <th>Salário mensal</th>
+                    <th>Jornada / carga semanal</th>
+                    <th>Situação</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="employee-rows"></tbody>
+              </table>
+            </div>
+            <p class="empty-state" id="employees-empty" hidden>Nenhum funcionário corresponde à pesquisa.</p>
+          </section>
+        </div>
+
+        <section class="panel-card product-list-panel" aria-labelledby="employee-history-title">
+          <div class="panel-heading employee-panel-heading">
+            <div>
+              <span class="section-kicker">RASTREABILIDADE</span>
+              <h2 id="employee-history-title">Histórico de alterações</h2>
+            </div>
+            <label class="history-filter">
+              <span class="field-caption">Funcionário</span>
+              <select id="employee-history-filter">
+                <option value="">Todos</option>
+              </select>
+            </label>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Data e hora</th>
+                  <th>Funcionário</th>
+                  <th>Ação</th>
+                  <th>Resumo</th>
+                  <th>Campos alterados</th>
+                </tr>
+              </thead>
+              <tbody id="employee-history-rows"></tbody>
+            </table>
+          </div>
+          <p class="empty-state" id="employee-history-empty" hidden>Nenhum registro no histórico.</p>
+          <p class="form-footnote form-footnote-left">O histórico mostra as 100 alterações mais recentes; os registros não podem ser editados nem excluídos pelo painel.</p>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="employees.js"></script>
+  </body>
+</html>
